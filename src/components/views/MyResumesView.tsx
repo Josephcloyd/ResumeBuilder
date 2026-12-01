@@ -33,11 +33,14 @@ export const MyResumesView: React.FC = () => {
     (r.personal.professionalTitle || '').toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleCreateNew = async () => {
+  /** Default path: answer simple questions first, then fine-tune in the builder. */
+  const handleCreateNew = () => setView('guided');
+
+  const handleCreateBlank = async () => {
     const ok = await ask({
-      title: 'Create New Resume?',
-      message: 'Start a fresh resume. Make sure your current changes are saved.',
-      confirmLabel: 'Create',
+      title: 'Start with a blank resume?',
+      message: 'You will fill in every section yourself in the editor. Your current resume stays saved.',
+      confirmLabel: 'Start blank',
     });
     if (ok) {
       await newResume('Untitled Resume');
@@ -162,8 +165,18 @@ export const MyResumesView: React.FC = () => {
 
           <button
             type="button"
+            onClick={handleCreateBlank}
+            className="btn btn-secondary btn-sm"
+            title="Skip the questions and fill in the editor yourself"
+          >
+            Start Blank
+          </button>
+
+          <button
+            type="button"
             onClick={handleCreateNew}
             className="btn btn-primary btn-sm shadow-soft"
+            title="Answer a few simple questions and we'll build your resume"
           >
             <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 5v14"/><path d="M5 12h14"/>

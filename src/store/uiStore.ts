@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type View = 'builder' | 'resumes' | 'templates';
+export type View = 'builder' | 'resumes' | 'templates' | 'guided';
 export type EditorTab = 'content' | 'design' | 'score';
 export type ZoomMode = 'custom' | 'fitPage' | 'fitWidth';
 export type Theme = 'light' | 'dark';

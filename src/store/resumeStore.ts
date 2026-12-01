@@ -11,7 +11,8 @@ import {
   uid,
 } from '../lib/defaults';
 import * as storage from '../lib/storage';
-import { templateById } from '../lib/constants';
+import { applyTemplateToDraft } from '../lib/template';
+import { isResumeBlank } from '../lib/progress';
 
 const HISTORY_LIMIT = 100;
 const COALESCE_MS = 700;
@@ -46,6 +47,8 @@ interface ResumeState {
   saveAs: (title: string) => Promise<void>;
   newResume: (title?: string) => Promise<void>;
   openResume: (id: string) => Promise<void>;
+  /** Open a resume built by guided setup as the new current resume (saved immediately). */
+  createFromGuided: (r: Resume) => Promise<void>;
   importResume: (data: unknown) => Promise<void>;
   refreshLibrary: () => Promise<void>;
   duplicateInLibrary: (id: string) => Promise<void>;
@@ -169,16 +172,7 @@ export const useResumeStore = create<ResumeState>((set, get) => {
         const [s] = d.sections.splice(from, 1);
         d.sections.splice(to, 0, s);
       }),
-    applyTemplate: (id) =>
-      get().update((d) => {
-        const t = templateById(id);
-        d.design.template = id;
-        d.layout.columns = t.columns;
-        if (t.headingAlignment) d.layout.headingAlignment = t.headingAlignment;
-        Object.assign(d.fonts, t.fonts);
-        if (t.accent) d.design.accentColor = t.accent;
-        else if (['#111827', '#1E3A8A'].includes(d.design.accentColor)) d.design.accentColor = '#2563EB';
-      }),
+    applyTemplate: (id) => get().update((d) => applyTemplateToDraft(d, id)),
     setPageCount: (n) => {
       if (get().resume.pageCount === n) return;
       // not undoable, cosmetic metadata
@@ -223,6 +217,20 @@ export const useResumeStore = create<ResumeState>((set, get) => {
       if (!r) return;
       storage.setCurrentId(r.id);
       set({ resume: r, past: [], future: [], saveStatus: 'saved' });
+    },
+    createFromGuided: async (built) => {
+      await get().saveNow();
+      // Reuse an untouched blank resume instead of leaving an empty "Untitled Resume" behind
+      const { resume: current, past, future } = get();
+      const r = isResumeBlank(current) ? { ...built, id: current.id, createdAt: current.createdAt } : built;
+      set({ resume: r, past: [], future: [], lastEditKey: '' });
+      await get().saveNow();
+      if (get().saveStatus === 'error') {
+        // Put the previous resume back so a retry starts from the same state (no orphaned copies)
+        storage.setCurrentId(current.id);
+        set({ resume: current, past, future, saveStatus: 'saved' });
+        throw new Error('Could not save the new resume in this browser.');
+      }
     },
     importResume: async (data) => {
       await get().saveNow();

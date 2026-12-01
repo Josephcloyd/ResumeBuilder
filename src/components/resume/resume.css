@@ -623,3 +623,16 @@
 .rf-ats .rf-side-contact svg {
   display: none;
 }
+
+/* Guided setup template thumbnails: show only the first page, flush to the card */
+.rf-thumb .rf-pages-container {
+  padding: 0;
+  gap: 0;
+}
+.rf-thumb .rf-page-wrapper > :not(.rf-page),
+.rf-thumb .rf-page-wrapper:not(:first-child) {
+  display: none;
+}
+.rf-thumb .rf-page {
+  box-shadow: none;
+}

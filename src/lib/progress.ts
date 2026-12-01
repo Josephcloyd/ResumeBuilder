@@ -22,6 +22,14 @@ export function sectionProgress(section: Section): SectionProgress {
   return { filled, label: filled ? 'Done' : 'Empty' };
 }
 
+/** True when nothing has been typed into the resume yet (no personal details, every section empty). */
+export function isResumeBlank(resume: Resume): boolean {
+  const p = resume.personal;
+  const textFields = [p.fullName, p.professionalTitle, p.email, p.phone, p.location, p.linkedIn, p.github, p.portfolio, p.website];
+  const hasPersonal = p.profileImage !== null || textFields.some((v) => v.trim() !== '');
+  return !hasPersonal && resume.sections.every((s) => !sectionProgress(s).filled);
+}
+
 export function personalProgress(resume: Resume): SectionProgress {
   const { fullName, email, phone } = resume.personal;
   const filled = [fullName, email, phone].every((v) => v.trim());

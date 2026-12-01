@@ -6,6 +6,7 @@ import { ResumeEditor } from './components/editor/ResumeEditor';
 import { ResumePreview } from './components/preview/ResumePreview';
 import { MyResumesView } from './components/views/MyResumesView';
 import { TemplatesView } from './components/views/TemplatesView';
+import { GuidedSetup } from './components/guided/GuidedSetup';
 import { ExportModal } from './components/pdf/ExportModal';
 import { ConfirmModal, ToastContainer } from './components/common/ConfirmModal';
 import { BugReportBubble } from './components/common/BugReportBubble';
@@ -129,6 +130,8 @@ export const App: React.FC = () => {
             <TemplatesView />
           </div>
         )}
+
+        {view === 'guided' && <GuidedSetup />}
 
         {view === 'builder' && <h1 className="sr-only">ResumeFlow resume builder</h1>}
         {view === 'builder' && (

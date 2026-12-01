@@ -22,6 +22,8 @@ export const Header: React.FC = () => {
   // Keyboard shortcuts for Undo and Redo
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Guided setup edits its own answers, not the stored resume: leave Ctrl+Z/Y/S to the browser there
+      if (view === 'guided') return;
       // Don't intercept inside input / textarea / contenteditable unless Ctrl
       if (e.ctrlKey || e.metaKey) {
         if (e.key === 'z' || e.key === 'Z') {
@@ -45,7 +47,7 @@ export const Header: React.FC = () => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [undo, redo, saveNow, toast]);
+  }, [view, undo, redo, saveNow, toast]);
 
   // Changes auto-save ~1s after editing; this shows that instead of a manual Save button
   const saveIndicator =
@@ -205,7 +207,8 @@ export const Header: React.FC = () => {
             <span className="hidden sm:inline md:hidden xl:inline">Support</span>
           </button>
 
-          <button
+          {/* Hidden in guided setup: nothing to export yet, and its template thumbnails aren't the real pages */}
+          {view !== 'guided' && <button
             onClick={() => setExportOpen(true)}
             className="btn btn-primary btn-sm shadow-soft px-2 sm:px-2.5"
             title="Export resume as PDF"
@@ -216,7 +219,7 @@ export const Header: React.FC = () => {
             </svg>
             <span className="hidden sm:inline md:hidden xl:inline">Download PDF</span>
             <span className="sm:hidden md:inline xl:hidden">PDF</span>
-          </button>
+          </button>}
         </div>
       </div>
 

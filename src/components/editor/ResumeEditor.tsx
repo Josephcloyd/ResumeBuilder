@@ -14,7 +14,7 @@ import { DesignSettings } from './DesignSettings';
 import { SectionManager } from './SectionManager';
 import { ResumeScore } from '../score/ResumeScore';
 import { scoreResume } from '../../lib/score';
-import { personalProgress, sectionProgress, type SectionProgress } from '../../lib/progress';
+import { isResumeBlank, personalProgress, sectionProgress, type SectionProgress } from '../../lib/progress';
 
 /** Small status pill next to a section title: ✓ + count when filled, amber when still empty. */
 const ProgressBadge: React.FC<{ progress: SectionProgress }> = ({ progress }) => (
@@ -34,7 +34,8 @@ const ProgressBadge: React.FC<{ progress: SectionProgress }> = ({ progress }) =>
 
 export const ResumeEditor: React.FC = () => {
   const { resume, update, undo, redo, past, future } = useResumeStore();
-  const { editorTab, setEditorTab, openSectionId, setOpenSection } = useUI();
+  const { editorTab, setEditorTab, openSectionId, setOpenSection, setView } = useUI();
+  const isBlank = isResumeBlank(resume);
 
   const sections = resume.sections;
   const { scorePercent } = scoreResume(resume);
@@ -163,6 +164,19 @@ export const ResumeEditor: React.FC = () => {
 
         {editorTab === 'content' && (
           <div className="space-y-4">
+            {isBlank && (
+              <div className="flex flex-col gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4 sm:flex-row sm:items-center">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-ink">Not sure where to start?</p>
+                  <p className="mt-0.5 text-xs text-muted">
+                    Answer a few simple questions and we'll fill in your resume for you. You can still edit everything here after.
+                  </p>
+                </div>
+                <button type="button" onClick={() => setView('guided')} className="btn btn-primary btn-sm shrink-0">
+                  Fill in step by step
+                </button>
+              </div>
+            )}
             {/* Section 1: Personal Info (Always first) */}
             <div id="editor-section-personal" className="scroll-mt-3 border border-line rounded-xl bg-surface shadow-soft overflow-hidden transition-all">
               <button
